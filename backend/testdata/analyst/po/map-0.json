@@ -1,0 +1,351 @@
+{
+ "modules": [
+  {
+   "name": "Procurement",
+   "description": "Vendors, items, purchase orders and approvals",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "The system has two modules"
+    }
+   ]
+  },
+  {
+   "name": "Inventory",
+   "description": "Goods receipts",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "The system has two modules"
+    }
+   ]
+  }
+ ],
+ "entities": [
+  {
+   "name": "Vendor",
+   "description": "A company we buy from; also called a supplier.",
+   "module": "Procurement",
+   "aliases": [
+    "Supplier"
+   ],
+   "status": "stated",
+   "fields": [
+    {
+     "name": "vendor code",
+     "type": "string",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "email",
+     "type": "string",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "phone",
+     "type": "string",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "tax registration number",
+     "type": "string",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "payment terms",
+     "type": "int",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "required": false,
+     "status": "stated",
+     "enum_values": [
+      "Active",
+      "Blocked"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A supplier (referred to as a vendor in the system) is a company we buy from."
+    },
+    {
+     "chunk_id": "c1",
+     "quote": "Each vendor has a vendor code, name, email, phone, tax registration number, payment terms in days, and a status"
+    }
+   ]
+  },
+  {
+   "name": "Item",
+   "description": "A product or material that can be ordered.",
+   "module": "Procurement",
+   "aliases": [],
+   "status": "stated",
+   "fields": [
+    {
+     "name": "item code",
+     "type": "string",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "description",
+     "type": "string",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "unit of measure",
+     "type": "string",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "standard price",
+     "type": "decimal",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "category",
+     "type": "string",
+     "required": false,
+     "status": "stated"
+    }
+   ],
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "Each item has an item code, description, unit of measure, standard price and category."
+    }
+   ]
+  },
+  {
+   "name": "PurchaseOrder",
+   "description": "An order to a vendor with a header and one or more lines.",
+   "module": "Procurement",
+   "aliases": [],
+   "status": "stated",
+   "fields": [
+    {
+     "name": "PO number",
+     "type": "string",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "PO date",
+     "type": "date",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "vendor",
+     "type": "reference",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "expected delivery date",
+     "type": "date",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "currency",
+     "type": "string",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "required": false,
+     "status": "stated",
+     "enum_values": [
+      "Draft",
+      "Pending Approval",
+      "Approved",
+      "Rejected",
+      "Closed"
+     ]
+    },
+    {
+     "name": "total amount",
+     "type": "decimal",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "remarks",
+     "type": "string",
+     "required": false,
+     "status": "stated"
+    }
+   ],
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A purchase order has a header and one or more lines."
+    },
+    {
+     "chunk_id": "c1",
+     "quote": "PO number (generated automatically), PO date, vendor, expected delivery date, currency, status"
+    }
+   ]
+  },
+  {
+   "name": "PurchaseOrderLine",
+   "description": "One line of a purchase order.",
+   "module": "Procurement",
+   "aliases": [],
+   "status": "stated",
+   "fields": [
+    {
+     "name": "item",
+     "type": "reference",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "quantity",
+     "type": "decimal",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "unit price",
+     "type": "decimal",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "tax percentage",
+     "type": "decimal",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "line total",
+     "type": "decimal",
+     "required": false,
+     "status": "stated"
+    }
+   ],
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "item, quantity, unit price, tax percentage and line total (calculated)"
+    },
+    {
+     "chunk_id": "c1",
+     "quote": "A purchase order must have at least one line."
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "from": "Vendor",
+   "to": "PurchaseOrder",
+   "cardinality": "one_to_many",
+   "label": "places",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "Blocked vendors cannot be selected on a new purchase order."
+    }
+   ]
+  },
+  {
+   "from": "PurchaseOrder",
+   "to": "PurchaseOrderLine",
+   "cardinality": "one_to_many",
+   "label": "has lines",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A purchase order has a header and one or more lines."
+    }
+   ]
+  },
+  {
+   "from": "Item",
+   "to": "PurchaseOrderLine",
+   "cardinality": "one_to_many",
+   "label": "ordered on",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "item, quantity, unit price, tax percentage and line total (calculated)"
+    }
+   ]
+  }
+ ],
+ "roles": [
+  {
+   "name": "Procurement Manager",
+   "description": "Maintains items.",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "Items are maintained by the Procurement Manager."
+    }
+   ]
+  },
+  {
+   "name": "Requester",
+   "description": "Creates purchase orders.",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A Requester creates a PO as a Draft, can edit it while it is a Draft, and submits it for approval."
+    }
+   ]
+  }
+ ],
+ "screens": [],
+ "permissions": [
+  {
+   "role": "Requester",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "create",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A Requester creates a PO as a Draft"
+    }
+   ]
+  },
+  {
+   "role": "Requester",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "edit",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "can edit it while it is a Draft"
+    }
+   ]
+  }
+ ]
+}

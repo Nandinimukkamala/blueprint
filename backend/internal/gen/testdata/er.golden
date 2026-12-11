@@ -1,0 +1,59 @@
+erDiagram
+    ApprovalRule {
+        uuid id PK
+        decimal maxAmount
+        decimal minAmount
+        string requiredRole
+    }
+    GoodsReceipt {
+        uuid id PK
+        reference purchaseOrder FK
+        date receiptDate
+        string receiptNumber
+    }
+    GoodsReceiptLine {
+        uuid id PK
+        decimal acceptedQuantity
+        reference item FK
+        decimal receivedQuantity
+    }
+    Item {
+        uuid id PK
+        string category
+        string itemCode
+        decimal standardPrice
+        string unitOfMeasure
+    }
+    PurchaseOrder {
+        uuid id PK
+        string currency
+        date poDate
+        string poNumber
+        enum status
+        decimal totalAmount "assumed"
+        reference vendor FK
+    }
+    PurchaseOrderLine {
+        uuid id PK
+        reference item FK
+        decimal quantity
+        decimal unitPrice
+    }
+    Vendor {
+        uuid id PK
+        string email
+        string name
+        string phone
+        int paymentTerms
+    }
+    ApprovalLog {
+        uuid id PK
+        string decision
+    }
+    PurchaseOrder ||--o{ PurchaseOrderLine : "has"
+    Vendor ||--o{ PurchaseOrder : "receives"
+    GoodsReceipt ||--o{ GoodsReceiptLine : "has"
+    PurchaseOrder ||--o{ GoodsReceipt : "is received by"
+    Item ||--o{ GoodsReceiptLine : "received as"
+    Item }o--o{ Vendor : "supplied by"
+    PurchaseOrder ||--o| ApprovalLog : "relates to"

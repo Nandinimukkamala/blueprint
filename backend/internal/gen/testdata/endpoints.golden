@@ -1,0 +1,463 @@
+[
+ {
+  "method": "GET",
+  "path": "/approval-logs",
+  "entity": "ApprovalLog",
+  "kind": "crud",
+  "summary": "List ApprovalLog",
+  "roles": [],
+  "evidence": [
+   "ev-e8"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/approval-logs",
+  "entity": "ApprovalLog",
+  "kind": "crud",
+  "summary": "Create ApprovalLog",
+  "roles": [],
+  "evidence": [
+   "ev-e8"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/approval-logs/{id}",
+  "entity": "ApprovalLog",
+  "kind": "crud",
+  "summary": "Delete ApprovalLog",
+  "roles": [],
+  "evidence": [
+   "ev-e8"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/approval-logs/{id}",
+  "entity": "ApprovalLog",
+  "kind": "crud",
+  "summary": "Get ApprovalLog",
+  "roles": [],
+  "evidence": [
+   "ev-e8"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/approval-logs/{id}",
+  "entity": "ApprovalLog",
+  "kind": "crud",
+  "summary": "Update ApprovalLog",
+  "roles": [],
+  "evidence": [
+   "ev-e8"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/approval-rules",
+  "entity": "ApprovalRule",
+  "kind": "crud",
+  "summary": "List ApprovalRule",
+  "roles": [],
+  "evidence": [
+   "ev-e1"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/approval-rules",
+  "entity": "ApprovalRule",
+  "kind": "crud",
+  "summary": "Create ApprovalRule",
+  "roles": [],
+  "evidence": [
+   "ev-e1"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/approval-rules/{id}",
+  "entity": "ApprovalRule",
+  "kind": "crud",
+  "summary": "Delete ApprovalRule",
+  "roles": [],
+  "evidence": [
+   "ev-e1"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/approval-rules/{id}",
+  "entity": "ApprovalRule",
+  "kind": "crud",
+  "summary": "Get ApprovalRule",
+  "roles": [],
+  "evidence": [
+   "ev-e1"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/approval-rules/{id}",
+  "entity": "ApprovalRule",
+  "kind": "crud",
+  "summary": "Update ApprovalRule",
+  "roles": [],
+  "evidence": [
+   "ev-e1"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/goods-receipt-lines",
+  "entity": "GoodsReceiptLine",
+  "kind": "crud",
+  "summary": "List GoodsReceiptLine",
+  "roles": [],
+  "evidence": [
+   "ev-e3"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/goods-receipt-lines",
+  "entity": "GoodsReceiptLine",
+  "kind": "crud",
+  "summary": "Create GoodsReceiptLine",
+  "roles": [],
+  "evidence": [
+   "ev-e3"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/goods-receipt-lines/{id}",
+  "entity": "GoodsReceiptLine",
+  "kind": "crud",
+  "summary": "Delete GoodsReceiptLine",
+  "roles": [],
+  "evidence": [
+   "ev-e3"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/goods-receipt-lines/{id}",
+  "entity": "GoodsReceiptLine",
+  "kind": "crud",
+  "summary": "Get GoodsReceiptLine",
+  "roles": [],
+  "evidence": [
+   "ev-e3"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/goods-receipt-lines/{id}",
+  "entity": "GoodsReceiptLine",
+  "kind": "crud",
+  "summary": "Update GoodsReceiptLine",
+  "roles": [],
+  "evidence": [
+   "ev-e3"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/goods-receipts",
+  "entity": "GoodsReceipt",
+  "kind": "crud",
+  "summary": "List GoodsReceipt",
+  "roles": [],
+  "evidence": [
+   "ev-e2"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/goods-receipts",
+  "entity": "GoodsReceipt",
+  "kind": "crud",
+  "summary": "Create GoodsReceipt",
+  "roles": [
+   "Storekeeper"
+  ],
+  "evidence": [
+   "ev-e2"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/goods-receipts/{id}",
+  "entity": "GoodsReceipt",
+  "kind": "crud",
+  "summary": "Delete GoodsReceipt",
+  "roles": [],
+  "evidence": [
+   "ev-e2"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/goods-receipts/{id}",
+  "entity": "GoodsReceipt",
+  "kind": "crud",
+  "summary": "Get GoodsReceipt",
+  "roles": [],
+  "evidence": [
+   "ev-e2"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/goods-receipts/{id}",
+  "entity": "GoodsReceipt",
+  "kind": "crud",
+  "summary": "Update GoodsReceipt",
+  "roles": [],
+  "evidence": [
+   "ev-e2"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/items",
+  "entity": "Item",
+  "kind": "crud",
+  "summary": "List Item",
+  "roles": [],
+  "evidence": [
+   "ev-e4"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/items",
+  "entity": "Item",
+  "kind": "crud",
+  "summary": "Create Item",
+  "roles": [],
+  "evidence": [
+   "ev-e4"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/items/{id}",
+  "entity": "Item",
+  "kind": "crud",
+  "summary": "Delete Item",
+  "roles": [],
+  "evidence": [
+   "ev-e4"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/items/{id}",
+  "entity": "Item",
+  "kind": "crud",
+  "summary": "Get Item",
+  "roles": [],
+  "evidence": [
+   "ev-e4"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/items/{id}",
+  "entity": "Item",
+  "kind": "crud",
+  "summary": "Update Item",
+  "roles": [],
+  "evidence": [
+   "ev-e4"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/purchase-order-lines",
+  "entity": "PurchaseOrderLine",
+  "kind": "crud",
+  "summary": "List PurchaseOrderLine",
+  "roles": [],
+  "evidence": [
+   "ev-e6"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/purchase-order-lines",
+  "entity": "PurchaseOrderLine",
+  "kind": "crud",
+  "summary": "Create PurchaseOrderLine",
+  "roles": [],
+  "evidence": [
+   "ev-e6"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/purchase-order-lines/{id}",
+  "entity": "PurchaseOrderLine",
+  "kind": "crud",
+  "summary": "Delete PurchaseOrderLine",
+  "roles": [],
+  "evidence": [
+   "ev-e6"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/purchase-order-lines/{id}",
+  "entity": "PurchaseOrderLine",
+  "kind": "crud",
+  "summary": "Get PurchaseOrderLine",
+  "roles": [],
+  "evidence": [
+   "ev-e6"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/purchase-order-lines/{id}",
+  "entity": "PurchaseOrderLine",
+  "kind": "crud",
+  "summary": "Update PurchaseOrderLine",
+  "roles": [],
+  "evidence": [
+   "ev-e6"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/purchase-orders",
+  "entity": "PurchaseOrder",
+  "kind": "crud",
+  "summary": "List PurchaseOrder",
+  "roles": [
+   "Requester"
+  ],
+  "evidence": [
+   "ev-e5"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/purchase-orders",
+  "entity": "PurchaseOrder",
+  "kind": "crud",
+  "summary": "Create PurchaseOrder",
+  "roles": [
+   "Requester"
+  ],
+  "evidence": [
+   "ev-e5"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/purchase-orders/{id}",
+  "entity": "PurchaseOrder",
+  "kind": "crud",
+  "summary": "Delete PurchaseOrder",
+  "roles": [],
+  "evidence": [
+   "ev-e5"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/purchase-orders/{id}",
+  "entity": "PurchaseOrder",
+  "kind": "crud",
+  "summary": "Get PurchaseOrder",
+  "roles": [
+   "Requester"
+  ],
+  "evidence": [
+   "ev-e5"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/purchase-orders/{id}",
+  "entity": "PurchaseOrder",
+  "kind": "crud",
+  "summary": "Update PurchaseOrder",
+  "roles": [],
+  "evidence": [
+   "ev-e5"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/purchase-orders/{id}/approve",
+  "entity": "PurchaseOrder",
+  "kind": "action",
+  "summary": "approve PurchaseOrder",
+  "roles": [
+   "Approver"
+  ],
+  "evidence": [
+   "ev-e5"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/vendors",
+  "entity": "Vendor",
+  "kind": "crud",
+  "summary": "List Vendor",
+  "roles": [],
+  "evidence": [
+   "ev-e7"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/vendors",
+  "entity": "Vendor",
+  "kind": "crud",
+  "summary": "Create Vendor",
+  "roles": [],
+  "evidence": [
+   "ev-e7"
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/vendors/{id}",
+  "entity": "Vendor",
+  "kind": "crud",
+  "summary": "Delete Vendor",
+  "roles": [],
+  "evidence": [
+   "ev-e7"
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/vendors/{id}",
+  "entity": "Vendor",
+  "kind": "crud",
+  "summary": "Get Vendor",
+  "roles": [],
+  "evidence": [
+   "ev-e7"
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/vendors/{id}",
+  "entity": "Vendor",
+  "kind": "crud",
+  "summary": "Update Vendor",
+  "roles": [],
+  "evidence": [
+   "ev-e7"
+  ]
+ }
+]

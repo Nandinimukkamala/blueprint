@@ -1,0 +1,118 @@
+{
+ "permissions": [
+  {
+   "role": "Requester",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "create",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A Requester creates a PO as a Draft, can edit it while it is a Draft, and submits it for approval"
+    }
+   ]
+  },
+  {
+   "role": "Requester",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "edit",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A Requester creates a PO as a Draft, can edit it while it is a Draft, and submits it for approval"
+    }
+   ]
+  },
+  {
+   "role": "Approver",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "approve",
+   "evidence": [
+    {
+     "chunk_id": "c2",
+     "quote": "Approver: approves or rejects purchase orders within the approval limit"
+    }
+   ]
+  },
+  {
+   "role": "Procurement Manager",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "approve",
+   "evidence": [
+    {
+     "chunk_id": "c2",
+     "quote": "Procurement Manager: manages vendors, items and approval rules, and approves high-value purchase orders"
+    }
+   ]
+  },
+  {
+   "role": "Storekeeper",
+   "subject_type": "entity",
+   "subject": "GoodsReceipt",
+   "action": "create",
+   "evidence": [
+    {
+     "chunk_id": "c2",
+     "quote": "the Storekeeper creates a goods receipt against an approved purchase order"
+    }
+   ]
+  }
+ ],
+ "field_restrictions": [
+  {
+   "role": "Storekeeper",
+   "entity": "PurchaseOrderLine",
+   "field": "unitPrice",
+   "restriction": "hidden",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c2",
+     "quote": "Prices and amounts must not be visible to the Storekeeper"
+    }
+   ]
+  },
+  {
+   "role": "Storekeeper",
+   "entity": "PurchaseOrderLine",
+   "field": "lineTotal",
+   "restriction": "hidden",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c2",
+     "quote": "Prices and amounts must not be visible to the Storekeeper"
+    }
+   ]
+  },
+  {
+   "role": "Storekeeper",
+   "entity": "PurchaseOrder",
+   "field": "totalAmount",
+   "restriction": "hidden",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c2",
+     "quote": "Prices and amounts must not be visible to the Storekeeper"
+    }
+   ]
+  },
+  {
+   "role": "Storekeeper",
+   "entity": "Item",
+   "field": "standardPrice",
+   "restriction": "hidden",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c2",
+     "quote": "Prices and amounts must not be visible to the Storekeeper"
+    }
+   ]
+  }
+ ]
+}

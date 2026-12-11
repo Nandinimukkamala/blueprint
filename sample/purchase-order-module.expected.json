@@ -1,0 +1,47 @@
+{
+  "document": "purchase-order-module.md",
+  "modules": ["Procurement", "Inventory"],
+  "entities": [
+    {"name": "Vendor", "aliases": ["Supplier"], "module": "Procurement",
+     "key_fields": ["vendorCode", "name", "email", "phone", "taxRegistrationNumber", "paymentTerms", "status"]},
+    {"name": "Item", "module": "Procurement",
+     "key_fields": ["itemCode", "description", "unitOfMeasure", "standardPrice", "category"]},
+    {"name": "PurchaseOrder", "module": "Procurement",
+     "key_fields": ["poNumber", "poDate", "vendor", "expectedDeliveryDate", "currency", "status", "totalAmount", "remarks"]},
+    {"name": "PurchaseOrderLine", "module": "Procurement",
+     "key_fields": ["item", "quantity", "unitPrice", "taxPercentage", "lineTotal"]},
+    {"name": "ApprovalRule", "module": "Procurement",
+     "key_fields": ["minAmount", "maxAmount", "requiredRole"]},
+    {"name": "GoodsReceipt", "module": "Inventory",
+     "key_fields": ["receiptNumber", "receiptDate", "purchaseOrder"]},
+    {"name": "GoodsReceiptLine", "module": "Inventory",
+     "key_fields": ["item", "receivedQuantity", "acceptedQuantity"]}
+  ],
+  "optional_entities": [
+    {"name": "ApprovalLog", "note": "Approval decisions are recorded but no entity is named; acceptable only if status is assumed"}
+  ],
+  "relationships": [
+    {"from": "PurchaseOrder", "to": "Vendor", "cardinality": "many_to_one_as_one_to_many_reverse"},
+    {"from": "PurchaseOrder", "to": "PurchaseOrderLine", "cardinality": "one_to_many"},
+    {"from": "PurchaseOrderLine", "to": "Item", "cardinality": "many_to_one_as_one_to_many_reverse"},
+    {"from": "GoodsReceipt", "to": "PurchaseOrder", "cardinality": "many_to_one_as_one_to_many_reverse"},
+    {"from": "GoodsReceipt", "to": "GoodsReceiptLine", "cardinality": "one_to_many"},
+    {"from": "GoodsReceiptLine", "to": "Item", "cardinality": "many_to_one_as_one_to_many_reverse"}
+  ],
+  "relationship_matching_note": "Match relationships as unordered entity pairs; ignore direction and treat any cardinality as correct unless a test needs it.",
+  "roles": ["Requester", "Approver", "ProcurementManager", "Storekeeper", "Admin"],
+  "screens": [
+    {"name": "Dashboard", "kind": "dashboard"},
+    {"name": "PurchaseOrderList", "kind": "list"},
+    {"name": "PurchaseOrderForm", "kind": "form"},
+    {"name": "GoodsReceiptForm", "kind": "form"},
+    {"name": "VendorMaster", "kind": "list"},
+    {"name": "ItemMaster", "kind": "list"}
+  ],
+  "expected_counts": {"entities": 7, "roles": 5, "screens": 6, "modules": 2},
+  "security_expectations": [
+    "Vendor email/phone/tax registration number flagged as sensitive fields (R3)",
+    "Storekeeper must not see prices: permission gap if Storekeeper can view PurchaseOrderLine prices (R8)",
+    "Create-and-approve separation between Requester and Approver is satisfied; a role holding both would trigger R5"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+ "transitions": [
+  {"entity": "PurchaseOrder", "field": "status", "from": "Draft", "to": "Pending Approval", "action": "Submit", "role": "Requester",
+   "evidence": [{"chunk_id": "{{label:submits it for approval}}", "quote": "A Requester creates a PO as a Draft, can edit it while it is a Draft, and submits it for approval"}]},
+  {"entity": "PurchaseOrder", "field": "status", "from": "Pending Approval", "to": "Approved", "action": "Approve", "role": "Approver",
+   "evidence": [{"chunk_id": "{{label:approves or rejects}}", "quote": "Approver: approves or rejects purchase orders within the approval limit"}]}
+ ]
+}

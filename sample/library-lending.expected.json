@@ -1,0 +1,32 @@
+{
+  "document": "library-lending.md",
+  "modules": ["Catalog", "Circulation"],
+  "entities": [
+    {"name": "Book", "module": "Catalog", "key_fields": ["isbn", "title", "author", "publisher", "publicationYear", "category"]},
+    {"name": "BookCopy", "aliases": ["Copy"], "module": "Catalog", "key_fields": ["barcode", "shelfLocation", "status"]},
+    {"name": "Member", "module": "Circulation", "key_fields": ["membershipNumber", "fullName", "email", "phone", "dateJoined", "status"]},
+    {"name": "Loan", "module": "Circulation", "key_fields": ["loanDate", "dueDate", "returnDate", "status"]},
+    {"name": "Reservation", "module": "Circulation", "key_fields": ["reservationDate", "status"]},
+    {"name": "Fine", "module": "Circulation", "key_fields": ["amount", "status", "paidDate"]}
+  ],
+  "optional_entities": [],
+  "relationships": [
+    {"from": "BookCopy", "to": "Book", "cardinality": "many_to_one_as_one_to_many_reverse"},
+    {"from": "Loan", "to": "Member", "cardinality": "many_to_one_as_one_to_many_reverse"},
+    {"from": "Loan", "to": "BookCopy", "cardinality": "many_to_one_as_one_to_many_reverse"},
+    {"from": "Reservation", "to": "Member", "cardinality": "many_to_one_as_one_to_many_reverse"},
+    {"from": "Reservation", "to": "Book", "cardinality": "many_to_one_as_one_to_many_reverse"},
+    {"from": "Fine", "to": "Loan", "cardinality": "many_to_one_as_one_to_many_reverse"}
+  ],
+  "relationship_matching_note": "Match relationships as unordered entity pairs; ignore direction and cardinality.",
+  "roles": ["Librarian", "Cataloger", "Member", "Admin"],
+  "screens": [
+    {"name": "Dashboard", "kind": "dashboard"},
+    {"name": "CatalogSearch", "kind": "list"},
+    {"name": "BookForm", "kind": "form"},
+    {"name": "MemberForm", "kind": "form"},
+    {"name": "LoanDesk", "kind": "form"},
+    {"name": "OverdueReport", "kind": "report"}
+  ],
+  "expected_counts": {"entities": 6, "roles": 4, "screens": 6, "modules": 2}
+}

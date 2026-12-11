@@ -1,0 +1,131 @@
+Q1 latestRun
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=1.00 loops=1)
+   Buffers: shared hit=3
+   ->  Nested Loop (actual rows=1.00 loops=1)
+         Buffers: shared hit=3
+         ->  Index Scan Backward using analysis_runs_project_id_version_key on analysis_runs r (actual rows=1.00 loops=1)
+               Index Cond: (project_id = 'b1e40b4c-9aa3-4766-a746-fd693f129367'::uuid)
+               Filter: (status = 'done'::text)
+               Index Searches: 1
+               Buffers: shared hit=2
+         ->  Materialize (actual rows=1.00 loops=1)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=1
+               ->  Seq Scan on projects p (actual rows=1.00 loops=1)
+                     Filter: ((id = 'b1e40b4c-9aa3-4766-a746-fd693f129367'::uuid) AND (owner_id = '3468384b-2f93-488a-82da-e09e6ec7c4c8'::uuid))
+                     Rows Removed by Filter: 31
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=154
+ Planning Time: 2.071 ms
+ Execution Time: 0.297 ms
+(20 rows)
+
+Q2 chunks for project
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Sort (actual rows=72.00 loops=1)
+   Sort Key: d.created_at, d.id, c.ordinal
+   Sort Method: quicksort  Memory: 89kB
+   Buffers: shared hit=26
+   ->  Nested Loop (actual rows=72.00 loops=1)
+         Buffers: shared hit=17
+         ->  Seq Scan on documents d (actual rows=1.00 loops=1)
+               Filter: ((project_id = 'b1e40b4c-9aa3-4766-a746-fd693f129367'::uuid) AND (status = 'parsed'::text))
+               Rows Removed by Filter: 23
+               Buffers: shared hit=3
+         ->  Bitmap Heap Scan on chunks c (actual rows=72.00 loops=1)
+               Recheck Cond: (document_id = d.id)
+               Heap Blocks: exact=11
+               Buffers: shared hit=14
+               ->  Bitmap Index Scan on chunks_document_id_ordinal_key (actual rows=72.00 loops=1)
+                     Index Cond: (document_id = d.id)
+                     Index Searches: 1
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=176
+ Planning Time: 2.100 ms
+ Execution Time: 0.624 ms
+(22 rows)
+
+Q3 evidence detail
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Nested Loop (actual rows=0.00 loops=1)
+   Join Filter: (doc.project_id = p.id)
+   Rows Removed by Join Filter: 1
+   Buffers: shared hit=11
+   InitPlan 1
+     ->  Limit (actual rows=1.00 loops=1)
+           Buffers: shared hit=2
+           ->  Seq Scan on evidence (actual rows=1.00 loops=1)
+                 Buffers: shared hit=2
+   ->  Nested Loop (actual rows=1.00 loops=1)
+         Buffers: shared hit=10
+         ->  Nested Loop (actual rows=1.00 loops=1)
+               Buffers: shared hit=8
+               ->  Index Scan using evidence_pkey on evidence ev (actual rows=1.00 loops=1)
+                     Index Cond: (id = (InitPlan 1).col1)
+                     Index Searches: 1
+                     Buffers: shared hit=5
+               ->  Index Scan using chunks_pkey on chunks c (actual rows=1.00 loops=1)
+                     Index Cond: (id = ev.chunk_id)
+                     Index Searches: 1
+                     Buffers: shared hit=3
+         ->  Index Scan using documents_pkey on documents doc (actual rows=1.00 loops=1)
+               Index Cond: (id = c.document_id)
+               Index Searches: 1
+               Buffers: shared hit=2
+   ->  Seq Scan on projects p (actual rows=1.00 loops=1)
+         Filter: (owner_id = '3468384b-2f93-488a-82da-e09e6ec7c4c8'::uuid)
+         Rows Removed by Filter: 55
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=132
+ Planning Time: 2.361 ms
+ Execution Time: 0.248 ms
+(33 rows)
+
+Q4 job claim
+                                      QUERY PLAN                                      
+--------------------------------------------------------------------------------------
+ Limit (actual rows=0.00 loops=1)
+   Buffers: shared hit=6
+   ->  LockRows (actual rows=0.00 loops=1)
+         Buffers: shared hit=6
+         ->  Sort (actual rows=0.00 loops=1)
+               Sort Key: created_at
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=6
+               ->  Index Scan using jobs_claim_idx on jobs (actual rows=0.00 loops=1)
+                     Index Cond: ((status = 'queued'::text) AND (run_after <= now()))
+                     Index Searches: 1
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=79
+ Planning Time: 1.270 ms
+ Execution Time: 0.136 ms
+(16 rows)
+
+Q5 evidence per run entity (model build)
+                                           QUERY PLAN                                           
+------------------------------------------------------------------------------------------------
+ Seq Scan on entities e (actual rows=99.00 loops=1)
+   Filter: (run_id = '7ee5f5b7-3620-44d5-9c0e-35a5c8cf169b'::uuid)
+   Rows Removed by Filter: 622
+   Buffers: shared hit=214
+   SubPlan 1
+     ->  Aggregate (actual rows=1.00 loops=99)
+           Buffers: shared hit=198
+           ->  Index Scan using evidence_subject_idx on evidence ev (actual rows=0.00 loops=99)
+                 Index Cond: ((subject_type = 'entity'::text) AND (subject_id = e.id))
+                 Index Searches: 99
+                 Buffers: shared hit=198
+ Planning:
+   Buffers: shared hit=54
+ Planning Time: 0.977 ms
+ Execution Time: 0.775 ms
+(15 rows)
+

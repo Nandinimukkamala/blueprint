@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph M_Inventory["Inventory"]
+        E_GoodsReceipt["GoodsReceipt"]
+        E_GoodsReceiptLine["GoodsReceiptLine"]
+    end
+    subgraph M_Procurement["Procurement"]
+        E_ApprovalRule["ApprovalRule"]
+        E_Item["Item"]
+        E_PurchaseOrder["PurchaseOrder"]
+        E_PurchaseOrderLine["PurchaseOrderLine"]
+        E_Vendor["Vendor"]
+    end
+    subgraph M_Unassigned["Unassigned"]
+        E_ApprovalLog["ApprovalLog"]
+    end
+    E_PurchaseOrder -->|"is received by"| E_GoodsReceipt
+    E_Item -->|"received as"| E_GoodsReceiptLine
+    E_PurchaseOrder --> E_ApprovalLog

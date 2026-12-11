@@ -1,0 +1,101 @@
+{
+ "disclaimer": "This review covers the design described in the project documents (roles, permissions, data and documented rules). It does not review application code and does not find vulnerabilities in code.",
+ "findings": [
+  {
+   "rule": "R5",
+   "severity": "high",
+   "subject_type": "entity",
+   "subject_id": "e5",
+   "subject": "PurchaseOrder",
+   "message": "The role Approver can both create and approve PurchaseOrder (no segregation of duties).",
+   "recommendation": "Let a different role approve than the one that creates, or document a compensating control.",
+   "evidence": [
+    {
+     "evidence_id": "ev-e5",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "rule": "R1",
+   "severity": "medium",
+   "subject_type": "screen",
+   "subject_id": "s2",
+   "subject": "PurchaseOrderForm",
+   "message": "No role is allowed to view the screen PurchaseOrderForm.",
+   "recommendation": "Document which roles may open this screen, or remove the screen.",
+   "evidence": []
+  },
+  {
+   "rule": "R1",
+   "severity": "medium",
+   "subject_type": "screen",
+   "subject_id": "s1",
+   "subject": "PurchaseOrderList",
+   "message": "No role is allowed to view the screen PurchaseOrderList.",
+   "recommendation": "Document which roles may open this screen, or remove the screen.",
+   "evidence": []
+  },
+  {
+   "rule": "R8",
+   "severity": "medium",
+   "subject_type": "role",
+   "subject_id": "r3",
+   "subject": "Storekeeper",
+   "message": "The documents say: \"Prices and amounts must not be visible to the Storekeeper\". No field restriction for this role is recorded in the model, so nothing enforces this. Fields concerned: ApprovalRule.maxAmount, ApprovalRule.minAmount, Item.standardPrice, PurchaseOrder.totalAmount, PurchaseOrderLine.unitPrice.",
+   "recommendation": "Record a field restriction (hidden or read-only) for this role, enforce it, and test that the restriction holds.",
+   "evidence": [
+    {
+     "chunk_id": "chunk-ka",
+     "quote": "Prices and amounts must not be visible to the Storekeeper"
+    }
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "low",
+   "subject_type": "field",
+   "subject_id": "f-Vendor-email",
+   "subject": "Vendor.email",
+   "message": "Vendor.email looks like personal contact data.",
+   "recommendation": "Review who may see and change this field; consider masking, encryption at rest and an access log.",
+   "evidence": [
+    {
+     "evidence_id": "ev-e7",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "rule": "R3",
+   "severity": "low",
+   "subject_type": "field",
+   "subject_id": "f-vendor-phone",
+   "subject": "Vendor.phone",
+   "message": "Vendor.phone looks like personal contact data.",
+   "recommendation": "Review who may see and change this field; consider masking, encryption at rest and an access log.",
+   "evidence": [
+    {
+     "evidence_id": "ev-e7",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  }
+ ],
+ "counts": {
+  "high": 1,
+  "info": 0,
+  "low": 2,
+  "medium": 3
+ },
+ "by_rule": {
+  "R1": 2,
+  "R3": 2,
+  "R5": 1,
+  "R8": 1
+ },
+ "warnings": []
+}

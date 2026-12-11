@@ -1,0 +1,319 @@
+openapi: 3.1.0
+info:
+  title: Blueprint API
+  version: "1"
+  description: |
+    REST + SSE API. All /api routes except auth, /api/openapi.yaml and /healthz need `Authorization: Bearer <token>`.
+    Errors are `{error:{code,message,details?,request_id}}`; every response carries `X-Request-Id`.
+    Lists are keyset-paged: `?limit=` (1-200, default 50) and `?cursor=` give `{items,next_cursor}`; `next_cursor` is null on the last page.
+    POST /projects/{id}/documents, /analyses and /agents/run-all accept an `Idempotency-Key` header.
+servers:
+  - url: /
+security:
+  - bearer: []
+paths:
+  /healthz:
+    get: {summary: Liveness and database check, security: [], responses: {"200": {$ref: "#/components/responses/Status"}, "503": {$ref: "#/components/responses/Error"}}}
+  /metrics:
+    get: {summary: Prometheus metrics (not under /api; the web proxy does not publish it), security: [], responses: {"200": {description: Prometheus text format, content: {text/plain: {schema: {type: string}}}}}}
+  /api/openapi.yaml:
+    get: {summary: This document, security: [], responses: {"200": {description: The OpenAPI document, content: {application/yaml: {schema: {type: string}}}}}}
+  /api/auth/register:
+    post:
+      summary: Create an account
+      security: []
+      requestBody: {$ref: "#/components/requestBodies/Credentials"}
+      responses: {"201": {$ref: "#/components/responses/Auth"}, "400": {$ref: "#/components/responses/Error"}, "409": {$ref: "#/components/responses/Error"}, "429": {$ref: "#/components/responses/Error"}}
+  /api/auth/login:
+    post:
+      summary: Sign in
+      security: []
+      requestBody: {$ref: "#/components/requestBodies/Credentials"}
+      responses: {"200": {$ref: "#/components/responses/Auth"}, "401": {$ref: "#/components/responses/Error"}, "429": {$ref: "#/components/responses/Error"}}
+  /api/me:
+    get: {summary: The signed-in user, responses: {"200": {description: User, content: {application/json: {schema: {$ref: "#/components/schemas/User"}}}}, "401": {$ref: "#/components/responses/Error"}}}
+  /api/projects:
+    get:
+      summary: List projects, newest first
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses: {"200": {description: A page of projects, content: {application/json: {schema: {$ref: "#/components/schemas/ProjectPage"}}}}, "400": {$ref: "#/components/responses/Error"}}
+    post:
+      summary: Create a project
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [name], properties: {name: {type: string}, description: {type: string}}}}}}
+      responses: {"201": {description: The project, content: {application/json: {schema: {$ref: "#/components/schemas/Project"}}}}, "400": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: One project, responses: {"200": {description: The project, content: {application/json: {schema: {$ref: "#/components/schemas/Project"}}}}, "404": {$ref: "#/components/responses/Error"}}}
+    delete: {summary: Delete a project and everything in it, responses: {"204": {description: Deleted}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/projects/{id}/documents:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: List documents, oldest first
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses: {"200": {description: A page of documents, content: {application/json: {schema: {$ref: "#/components/schemas/DocumentPage"}}}}, "404": {$ref: "#/components/responses/Error"}}
+    post:
+      summary: Upload and parse one document (multipart field `file`)
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {multipart/form-data: {schema: {type: object, required: [file], properties: {file: {type: string, format: binary}}}}}}
+      responses: {"201": {description: The document, content: {application/json: {schema: {$ref: "#/components/schemas/Document"}}}}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}, "409": {$ref: "#/components/responses/Error"}, "413": {$ref: "#/components/responses/Error"}, "429": {$ref: "#/components/responses/Error"}}
+  /api/documents/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    delete: {summary: Delete a document, responses: {"204": {description: Deleted}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/documents/{id}/chunks:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Chunks of a document by ordinal
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses: {"200": {description: A page of chunks, content: {application/json: {schema: {$ref: "#/components/schemas/ChunkPage"}}}}, "404": {$ref: "#/components/responses/Error"}}
+  /api/documents/{id}/content:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Every chunk of a document in order, with text and heading path (for the document view)
+      responses: {"200": {description: The document, content: {application/json: {schema: {$ref: "#/components/schemas/DocumentContent"}}}}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/annotations:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Where each model item's quotes sit in the documents, plus normative sentences nothing covers
+      description: |
+        Spans are character (rune) offsets into the chunk text, grouped by document and chunk. `start` and `end` are null and
+        `approximate` is true when a quote has no exact place. `possible_gaps` is a word-list heuristic (sentences with must, shall,
+        can, only, ... that no span overlaps): it misses rules phrased without those words and flags sentences that only mention them.
+        Rejected items are absent; confirmed ones are `stated`.
+      parameters: [{$ref: "#/components/parameters/Version"}]
+      responses: {"200": {description: Annotations, content: {application/json: {schema: {$ref: "#/components/schemas/Annotations"}}}}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/analyses:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Analysis runs, newest version first
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses: {"200": {description: A page of runs, content: {application/json: {schema: {$ref: "#/components/schemas/AnalysisPage"}}}}, "404": {$ref: "#/components/responses/Error"}}
+    post:
+      summary: Start an analysis (one active per project, capped globally)
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      responses: {"202": {$ref: "#/components/responses/JobAccepted"}, "404": {$ref: "#/components/responses/Error"}, "409": {$ref: "#/components/responses/Error"}, "429": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/model:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: The model of a finished run, overrides applied. Sends an ETag; `If-None-Match` gives 304.
+      parameters: [{$ref: "#/components/parameters/Version"}, {name: If-None-Match, in: header, schema: {type: string}}]
+      responses:
+        "200": {description: The model, headers: {ETag: {schema: {type: string}}}, content: {application/json: {schema: {$ref: "#/components/schemas/Model"}}}}
+        "304": {description: Unchanged}
+        "400": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+  /api/projects/{id}/model/diff:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Compare two finished versions
+      parameters: [{name: from, in: query, required: true, schema: {type: integer, minimum: 1}}, {name: to, in: query, required: true, schema: {type: integer, minimum: 1}}]
+      responses: {"200": {description: The changes, content: {application/json: {schema: {type: object}}}}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/model/entities/count:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Entity count of a version
+      parameters: [{$ref: "#/components/parameters/Version"}]
+      responses: {"200": {description: Count, content: {application/json: {schema: {type: object, required: [version, count], properties: {version: {type: integer}, count: {type: integer}}}}}}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/gaps:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Gap report with per-module scores
+      parameters: [{$ref: "#/components/parameters/Version"}]
+      responses: {"200": {description: Report, content: {application/json: {schema: {type: object, required: [gaps, modules], properties: {gaps: {type: array}, modules: {type: array}}}}}}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/manual-items:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Add an item, or attach a quote to an item, from a selection in a document
+      description: |
+        `action` is `add` (entity, role, field `Entity.field`, permission `Role|subject_type|Subject|action`, field_restriction `Role|Entity.field`)
+        or `attach` (any subject type). The quote is cut from the chunk text at `selection` (rune offsets) by the server. Manual items apply to every
+        analysis, appear in the model as `stated`, and can be rejected like any item.
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ManualItem"}}}}
+      responses: {"201": {description: Stored, content: {application/json: {schema: {$ref: "#/components/schemas/ManualItem"}}}}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+    delete:
+      summary: Remove a manual item and its quotes
+      parameters: [{name: action, in: query, required: true, schema: {enum: [add, attach]}}, {name: subject_type, in: query, required: true, schema: {type: string}}, {name: name, in: query, required: true, schema: {type: string}}]
+      responses: {"204": {description: Removed}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/possible-gaps/dismiss:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Hide one possible-gap sentence (chunk and offsets as returned by annotations)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Selection"}}}}
+      responses: {"204": {description: Dismissed}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+    delete:
+      summary: Bring a dismissed possible-gap sentence back (undo)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Selection"}}}}
+      responses: {"204": {description: Restored}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/review:
+    parameters: [{$ref: "#/components/parameters/Id"}, {name: version, in: query, schema: {type: integer}}]
+    get:
+      summary: The review queue (undecided assumed items and rule gaps, N of M reviewed overall and per module, uncovered sentences, approved baseline)
+      responses: {"200": {description: Review, content: {application/json: {schema: {type: object, required: [items, overall, modules, version, sentences], properties: {items: {type: array, items: {type: object}}, overall: {type: object}, modules: {type: array, items: {type: object}}, version: {type: integer}, sentences: {type: array, items: {type: object}}, baseline: {type: object, nullable: true}}}}}}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/prototype:
+    parameters: [{$ref: "#/components/parameters/Id"}, {name: version, in: query, schema: {type: integer}}]
+    get:
+      summary: The clickable prototype derived from the model (state machines, flow links, sample data, scenarios, test cases as Markdown); no LLM call
+      responses: {"200": {description: Prototype, content: {application/json: {schema: {type: object, required: [note, machines, links, samples, hidden, scenarios, markdown], properties: {note: {type: string}, machines: {type: array, items: {type: object}}, links: {type: array, items: {type: object}}, samples: {type: object}, hidden: {type: object}, scenarios: {type: array, items: {type: object}}, markdown: {type: string}}}}}}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/gap-decisions:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    put:
+      summary: Accept or reject a rule-based gap; an empty action clears the decision (undo)
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [gap_id], properties: {gap_id: {type: string}, action: {type: string, enum: [accept, reject, ""]}}}}}}
+      responses: {"204": {description: Saved}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/baseline:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: The approved baseline, or null, responses: {"200": {description: Baseline, content: {application/json: {schema: {type: object, properties: {baseline: {type: object, nullable: true}}}}}}, "404": {$ref: "#/components/responses/Error"}}}
+    post:
+      summary: Approve a version as the baseline (blocks nothing)
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [version], properties: {version: {type: integer}, note: {type: string}}}}}}
+      responses: {"201": {description: Baseline, content: {application/json: {schema: {type: object}}}}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/overrides:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: Decisions made by people, responses: {"200": {description: Overrides, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Override"}}}}}, "404": {$ref: "#/components/responses/Error"}}}
+    put:
+      summary: Confirm, edit or reject one item
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Override"}}}}
+      responses: {"200": {description: The stored override, content: {application/json: {schema: {$ref: "#/components/schemas/Override"}}}}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+    delete:
+      summary: Clear a decision
+      parameters: [{name: subject_type, in: query, required: true, schema: {type: string}}, {name: name, in: query, required: true, schema: {type: string}}]
+      responses: {"204": {description: Cleared}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/overrides/undo:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post: {summary: Undo the last decision, responses: {"200": {description: The undone step, content: {application/json: {schema: {$ref: "#/components/schemas/HistoryEntry"}}}}, "404": {$ref: "#/components/responses/Error"}, "409": {$ref: "#/components/responses/Error"}}}
+  /api/projects/{id}/overrides/history:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: The newest 100 decisions, responses: {"200": {description: History, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/HistoryEntry"}}}}}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/projects/{id}/usage:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: Tokens used today against the budget, responses: {"200": {description: Usage, content: {application/json: {schema: {type: object, required: [tokens_today, budget], properties: {tokens_today: {type: integer}, budget: {type: integer}}}}}}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/evidence/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: A quote with its chunk and document, responses: {"200": {description: Evidence, content: {application/json: {schema: {$ref: "#/components/schemas/Evidence"}}}}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/projects/{id}/agents/run-all:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post:
+      summary: Generate every agent's artifacts
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      responses: {"202": {$ref: "#/components/responses/JobAccepted"}, "404": {$ref: "#/components/responses/Error"}, "429": {$ref: "#/components/responses/Error"}}
+  /api/projects/{id}/agents/{agent}/ask:
+    parameters: [{$ref: "#/components/parameters/Id"}, {name: agent, in: path, required: true, schema: {type: string}}]
+    post:
+      summary: Ask an agent a question (agent "auto" lets the server choose from the question and the lens/item)
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [question], properties: {question: {type: string}, version: {type: integer}, as_role: {type: string}, lens: {type: string}, item: {type: string}}}}}}
+      responses: {"202": {description: Queued, content: {application/json: {schema: {type: object, required: [run_id, version], properties: {run_id: {type: string}, version: {type: integer}, agent: {type: string}}}}}}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}, "429": {$ref: "#/components/responses/Error"}}
+  /api/agent-runs/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: One agent run with its answer, responses: {"200": {description: Run, content: {application/json: {schema: {$ref: "#/components/schemas/AgentRun"}}}}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/agent-runs/{id}/events:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: Server-sent events of the run's job, parameters: [{$ref: "#/components/parameters/LastEventId"}], responses: {"200": {$ref: "#/components/responses/SSE"}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/projects/{id}/artifacts:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get:
+      summary: Generated artifacts of a version
+      parameters: [{$ref: "#/components/parameters/Version"}]
+      responses: {"200": {description: Artifacts (without content), content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Artifact"}}}}}, "404": {$ref: "#/components/responses/Error"}}
+  /api/artifacts/{id}:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: One artifact with content, responses: {"200": {description: Artifact, content: {application/json: {schema: {$ref: "#/components/schemas/Artifact"}}}}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/jobs/{id}/events:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    get: {summary: Server-sent events of a job, parameters: [{$ref: "#/components/parameters/LastEventId"}], responses: {"200": {$ref: "#/components/responses/SSE"}, "400": {$ref: "#/components/responses/Error"}, "404": {$ref: "#/components/responses/Error"}}}
+  /api/jobs/{id}/cancel:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post: {summary: Cancel a queued or running job, responses: {"204": {description: Cancelled}, "404": {$ref: "#/components/responses/Error"}, "409": {$ref: "#/components/responses/Error"}}}
+  /api/jobs/{id}/retry:
+    parameters: [{$ref: "#/components/parameters/Id"}]
+    post: {summary: Give a dead job a fresh set of attempts, responses: {"204": {description: Requeued}, "404": {$ref: "#/components/responses/Error"}, "409": {$ref: "#/components/responses/Error"}}}
+  /api/skills:
+    get: {summary: Loaded skills, responses: {"200": {description: Skills, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Skill"}}}}}}}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    Limit: {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+    Cursor: {name: cursor, in: query, description: Opaque; the `next_cursor` of the previous page, schema: {type: string}}
+    Version: {name: version, in: query, description: Model version; absent means the newest finished one, schema: {type: integer, minimum: 1}}
+    IdempotencyKey: {name: Idempotency-Key, in: header, description: "Repeating a finished request with the same key replays its response (Idempotent-Replay: true); while the first is still running the repeat gets 409", schema: {type: string, maxLength: 200}}
+    LastEventId: {name: Last-Event-ID, in: header, description: Resume after this event id, schema: {type: string}}
+  requestBodies:
+    Credentials: {required: true, content: {application/json: {schema: {type: object, required: [email, password], properties: {email: {type: string}, password: {type: string}}}}}}
+  responses:
+    Error: {description: Error, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+    Status: {description: OK, content: {application/json: {schema: {type: object, required: [status], properties: {status: {const: ok}}}}}}
+    Auth: {description: Token and user, content: {application/json: {schema: {type: object, required: [token, user], properties: {token: {type: string}, user: {$ref: "#/components/schemas/User"}}}}}}
+    JobAccepted: {description: Queued, content: {application/json: {schema: {type: object, required: [job_id, version], properties: {job_id: {type: string}, version: {type: integer}}}}}}
+    SSE:
+      description: |
+        `text/event-stream`. Each message is `id: <n>`, `event: <type>`, `data: <json>`; `: keepalive` comments keep it open.
+        Types: progress (`{stage,pct,...}`), log (`{msg}`), warning, started, model_partial, skill_loaded, tool_call, tool_result,
+        artifact_done, artifact_failed, and the last one: done (`{summary}`) or error (`{error}`). The stream ends after done or error;
+        a job that is cancelled or dead ends it too. Clients ignore unknown types.
+      content: {text/event-stream: {schema: {type: string}}}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties: {code: {type: string}, message: {type: string}, details: {}, request_id: {type: string}}
+    User: {type: object, required: [id, email], properties: {id: {type: string}, email: {type: string}}}
+    Project: {type: object, required: [id, name, description, created_at], properties: {id: {type: string}, name: {type: string}, description: {type: string}, created_at: {type: string, format: date-time}}}
+    Document:
+      type: object
+      required: [id, project_id, filename, mime, size_bytes, content_hash, status, created_at]
+      properties: {id: {type: string}, project_id: {type: string}, filename: {type: string}, mime: {type: string}, size_bytes: {type: integer}, content_hash: {type: string}, status: {type: string}, error: {type: string}, created_at: {type: string, format: date-time}}
+    Chunk: {type: object, required: [id, ordinal, heading_path, page, text], properties: {id: {type: string}, ordinal: {type: integer}, heading_path: {type: string}, page: {type: [integer, "null"]}, text: {type: string}}}
+    DocumentContent: {type: object, required: [document_id, filename, chunks], properties: {document_id: {type: string}, filename: {type: string}, chunks: {type: array, items: {$ref: "#/components/schemas/Chunk"}}}}
+    AnnotationSpan: {type: object, required: [evidence_id, start, end, subject_type, subject_id, status, approximate], properties: {evidence_id: {type: string}, start: {type: [integer, "null"]}, end: {type: [integer, "null"]}, subject_type: {type: string}, subject_id: {type: string}, status: {type: string}, approximate: {type: boolean}}}
+    Annotations:
+      type: object
+      required: [version, documents, possible_gaps]
+      properties:
+        version: {type: integer}
+        documents: {type: array, items: {type: object, required: [document_id, filename, chunks], properties: {document_id: {type: string}, filename: {type: string}, chunks: {type: array, items: {type: object, required: [chunk_id, ordinal, spans], properties: {chunk_id: {type: string}, ordinal: {type: integer}, spans: {type: array, items: {$ref: "#/components/schemas/AnnotationSpan"}}}}}}}}
+        possible_gaps: {type: array, items: {type: object, required: [document_id, chunk_id, start, end], properties: {document_id: {type: string}, chunk_id: {type: string}, start: {type: integer}, end: {type: integer}}}}
+    Analysis: {type: object, required: [version, status, summary, created_at], properties: {version: {type: integer}, status: {enum: [running, done, failed]}, summary: {}, error: {type: string}, created_at: {type: string, format: date-time}}}
+    ProjectPage: {type: object, required: [items, next_cursor], properties: {items: {type: array, items: {$ref: "#/components/schemas/Project"}}, next_cursor: {type: [string, "null"]}}}
+    DocumentPage: {type: object, required: [items, next_cursor], properties: {items: {type: array, items: {$ref: "#/components/schemas/Document"}}, next_cursor: {type: [string, "null"]}}}
+    ChunkPage: {type: object, required: [items, next_cursor], properties: {items: {type: array, items: {$ref: "#/components/schemas/Chunk"}}, next_cursor: {type: [string, "null"]}}}
+    AnalysisPage: {type: object, required: [items, next_cursor], properties: {items: {type: array, items: {$ref: "#/components/schemas/Analysis"}}, next_cursor: {type: [string, "null"]}}}
+    Model:
+      type: object
+      required: [version, status, modules, entities, relationships, roles, screens, permissions, field_restrictions]
+      properties:
+        version: {type: integer}
+        status: {const: done}
+        summary: {}
+        modules: {type: array, items: {$ref: "#/components/schemas/Item"}}
+        entities:
+          type: array
+          items:
+            allOf:
+              - {$ref: "#/components/schemas/Item"}
+              - {type: object, required: [fields], properties: {aliases: {type: array}, module: {type: [string, "null"]}, fields: {type: array, items: {type: object, required: [id, name, type, required, status], properties: {id: {type: string}, name: {type: string}, type: {type: string}, required: {type: boolean}, status: {type: string}}}}}}
+        relationships: {type: array, items: {type: object, required: [id, from, to, cardinality, status, evidence], properties: {id: {type: string}, from: {type: string}, to: {type: string}, cardinality: {type: string}, status: {type: string}, evidence: {type: array}}}}
+        roles: {type: array, items: {$ref: "#/components/schemas/Item"}}
+        screens: {type: array, items: {$ref: "#/components/schemas/Item"}}
+        permissions: {type: array, items: {type: object, required: [id, role, subject_type, action, status, evidence], properties: {id: {type: string}, role: {type: string}, subject_type: {type: string}, action: {type: string}, status: {type: string}, evidence: {type: array}}}}
+        field_restrictions: {type: array}
+    Item:
+      type: object
+      required: [id, name, status, evidence]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        description: {type: string}
+        status: {enum: [stated, assumed]}
+        evidence: {type: array, items: {type: object, required: [id, chunk_id, quote], properties: {id: {type: string}, chunk_id: {type: string}, quote: {type: string}}}}
+    Selection: {type: object, required: [chunk_id, start, end], properties: {chunk_id: {type: string}, start: {type: integer}, end: {type: integer}}}
+    ManualItem: {type: object, required: [action, subject_type, name, selection], properties: {action: {enum: [add, attach]}, subject_type: {type: string}, name: {type: string}, new_value: {type: string}, selection: {$ref: "#/components/schemas/Selection"}}}
+    Override: {type: object, required: [subject_type, name, action], properties: {subject_type: {type: string}, name: {type: string}, action: {enum: [confirm, edit, reject]}, new_value: {type: string}}}
+    HistoryEntry: {type: object, required: [id, subject_type, name, undone, created_at], properties: {id: {type: integer}, subject_type: {type: string}, name: {type: string}, prev_action: {type: [string, "null"]}, action: {type: [string, "null"]}, undone: {type: boolean}, created_at: {type: string, format: date-time}}}
+    Evidence: {type: object, required: [id, quote, document, chunk_id, chunk_text, quote_start, quote_end], properties: {id: {type: string}, quote: {type: string}, document: {type: string}, chunk_id: {type: string}, chunk_text: {type: string}, quote_start: {type: integer}, quote_end: {type: integer}}}
+    AgentRun: {type: object, required: [id, job_id, agent, question, version, status, created_at], properties: {id: {type: string}, job_id: {type: string}, agent: {type: string}, question: {type: string}, version: {type: integer}, status: {type: string}, answer: {}, tokens_in: {type: integer}, tokens_out: {type: integer}, created_at: {type: string, format: date-time}}}
+    Artifact: {type: object, required: [id, agent, kind, name, version, created_at], properties: {id: {type: string}, agent: {type: string}, kind: {type: string}, name: {type: string}, version: {type: integer}, created_at: {type: string, format: date-time}, content: {}}}
+    Skill: {type: object, required: [name, description, agents], properties: {name: {type: string}, description: {type: string}, agents: {type: array, items: {type: string}}}}

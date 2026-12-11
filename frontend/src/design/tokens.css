@@ -1,0 +1,71 @@
+/* The only place colours are written as hex. Everything else uses var(--token). */
+:root {
+  --ink: #14202B;
+  --slate: #5B6B7A;
+  --canvas: #F3F5F7;
+  --surface: #FFFFFF;
+  --accent: #0F766E;
+  --assumed: #B45309;
+  --danger: #B42318;
+  --ann-field: #6B46C1;
+  --ann-role: #B4540A;
+  --ann-screen: #0E7490;
+
+  /* derived: lines, tints and fills */
+  --line: #D3DAE0;
+  --line-strong: #8795A1;
+  --accent-tint: #E3F2F0;
+  --assumed-tint: #FEF6EA;
+  --danger-tint: #FBE9E7;
+  --neutral-tint: #E8ECF0;
+  --on-ink: #FFFFFF;
+  --code-bg: #0E1820;
+  --code-fg: #E6EDF3;
+  --highlight: #FFE9A8;
+  --overlay: rgb(20 32 43 / 0.4);
+  --focus: #0B57D0;
+
+  /* type: one UI font, mono only for code and ids */
+  --font-ui: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+
+  /* 4px grid */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-float: 0 4px 16px rgb(20 32 43 / 0.16);
+}
+
+/* Dark mode: same names, new values. Chosen by the toggle (data-theme) or the system setting when no choice was made. */
+:root[data-theme='dark'] {
+  --ink: #E6EDF3;
+  --slate: #9AA9B7;
+  --canvas: #0E1820;
+  --surface: #14202B;
+  --accent: #2DD4BF;
+  --assumed: #F5A524;
+  --danger: #F87171;
+  --ann-field: #B794F4;
+  --ann-role: #F6AD55;
+  --ann-screen: #4FD1C5;
+  --line: #2B3A47;
+  --line-strong: #5B6B7A;
+  --accent-tint: #123B3A;
+  --assumed-tint: #3A2A10;
+  --danger-tint: #3F1D1A;
+  --neutral-tint: #1F2D39;
+  --on-ink: #0E1820;
+  --highlight: #5A4A12;
+  --focus: #7CB0FF;
+  color-scheme: dark;
+}

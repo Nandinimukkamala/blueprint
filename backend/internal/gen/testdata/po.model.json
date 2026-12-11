@@ -1,0 +1,546 @@
+{
+ "modules": [
+  {
+   "id": "m1",
+   "name": "Inventory",
+   "description": "Goods receipts",
+   "status": "stated",
+   "evidence": [
+    {
+     "id": "ev-m1"
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "name": "Procurement",
+   "description": "Vendors, items and purchase orders",
+   "status": "stated",
+   "evidence": [
+    {
+     "id": "ev-m2"
+    }
+   ]
+  }
+ ],
+ "entities": [
+  {
+   "id": "e1",
+   "name": "ApprovalRule",
+   "aliases": [],
+   "description": "ApprovalRule description.",
+   "module": "Procurement",
+   "status": "stated",
+   "assumption_reason": null,
+   "fields": [
+    {
+     "name": "maxAmount",
+     "type": "decimal",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-ApprovalRule-maxAmount"
+    },
+    {
+     "name": "minAmount",
+     "type": "decimal",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-ApprovalRule-minAmount"
+    },
+    {
+     "name": "requiredRole",
+     "type": "string",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-ApprovalRule-requiredRole"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "ev-e1",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "name": "GoodsReceipt",
+   "aliases": [],
+   "description": "GoodsReceipt description.",
+   "module": "Inventory",
+   "status": "stated",
+   "assumption_reason": null,
+   "fields": [
+    {
+     "name": "purchaseOrder",
+     "type": "reference",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-GoodsReceipt-purchaseOrder"
+    },
+    {
+     "name": "receiptDate",
+     "type": "date",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-GoodsReceipt-receiptDate"
+    },
+    {
+     "name": "receiptNumber",
+     "type": "string",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-GoodsReceipt-receiptNumber"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "ev-e2",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "name": "GoodsReceiptLine",
+   "aliases": [],
+   "description": "GoodsReceiptLine description.",
+   "module": "Inventory",
+   "status": "stated",
+   "assumption_reason": null,
+   "fields": [
+    {
+     "name": "acceptedQuantity",
+     "type": "decimal",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-GoodsReceiptLine-acceptedQuantity"
+    },
+    {
+     "name": "item",
+     "type": "reference",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-GoodsReceiptLine-item"
+    },
+    {
+     "name": "receivedQuantity",
+     "type": "decimal",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-GoodsReceiptLine-receivedQuantity"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "ev-e3",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "id": "e4",
+   "name": "Item",
+   "aliases": [],
+   "description": "Item description.",
+   "module": "Procurement",
+   "status": "stated",
+   "assumption_reason": null,
+   "fields": [
+    {
+     "name": "category",
+     "type": "string",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-Item-category"
+    },
+    {
+     "name": "itemCode",
+     "type": "string",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-Item-itemCode"
+    },
+    {
+     "name": "standardPrice",
+     "type": "decimal",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-Item-standardPrice"
+    },
+    {
+     "name": "unitOfMeasure",
+     "type": "string",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-Item-unitOfMeasure"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "ev-e4",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "id": "e5",
+   "name": "PurchaseOrder",
+   "aliases": [],
+   "description": "PurchaseOrder description.",
+   "module": "Procurement",
+   "status": "stated",
+   "assumption_reason": null,
+   "fields": [
+    {
+     "name": "currency",
+     "type": "string",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-PurchaseOrder-currency"
+    },
+    {
+     "name": "poDate",
+     "type": "date",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-PurchaseOrder-poDate"
+    },
+    {
+     "name": "poNumber",
+     "type": "string",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-PurchaseOrder-poNumber"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": [
+      "Draft",
+      "Pending Approval",
+      "Approved",
+      "O'Brien"
+     ],
+     "id": "f-PurchaseOrder-status"
+    },
+    {
+     "name": "totalAmount",
+     "type": "decimal",
+     "required": false,
+     "status": "assumed",
+     "assumption_reason": "inferred from the document",
+     "enum_values": null,
+     "id": "f-PurchaseOrder-totalAmount"
+    },
+    {
+     "name": "vendor",
+     "type": "reference",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-PurchaseOrder-vendor"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "ev-e5",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "id": "e6",
+   "name": "PurchaseOrderLine",
+   "aliases": [],
+   "description": "PurchaseOrderLine description.",
+   "module": "Procurement",
+   "status": "stated",
+   "assumption_reason": null,
+   "fields": [
+    {
+     "name": "item",
+     "type": "reference",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-PurchaseOrderLine-item"
+    },
+    {
+     "name": "quantity",
+     "type": "decimal",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-PurchaseOrderLine-quantity"
+    },
+    {
+     "name": "unitPrice",
+     "type": "decimal",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-PurchaseOrderLine-unitPrice"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "ev-e6",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "id": "e7",
+   "name": "Vendor",
+   "aliases": [
+    "Supplier"
+   ],
+   "description": "Vendor description.",
+   "module": "Procurement",
+   "status": "stated",
+   "assumption_reason": null,
+   "fields": [
+    {
+     "name": "email",
+     "type": "string",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-Vendor-email"
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-Vendor-name"
+    },
+    {
+     "id": "f-vendor-phone",
+     "name": "phone",
+     "type": "string",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null
+    },
+    {
+     "name": "paymentTerms",
+     "type": "int",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-Vendor-paymentTerms"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "ev-e7",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  },
+  {
+   "id": "e8",
+   "name": "ApprovalLog",
+   "aliases": [],
+   "description": "ApprovalLog description.",
+   "module": "",
+   "status": "assumed",
+   "assumption_reason": "mentioned only in a diagram",
+   "fields": [
+    {
+     "name": "decision",
+     "type": "string",
+     "required": false,
+     "status": "stated",
+     "assumption_reason": null,
+     "enum_values": null,
+     "id": "f-ApprovalLog-decision"
+    }
+   ],
+   "evidence": [
+    {
+     "id": "ev-e8",
+     "chunk_id": "c",
+     "quote": "q"
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "from": "PurchaseOrder",
+   "to": "PurchaseOrderLine",
+   "cardinality": "one_to_many",
+   "label": "has",
+   "status": "stated",
+   "assumption_reason": null
+  },
+  {
+   "from": "Vendor",
+   "to": "PurchaseOrder",
+   "cardinality": "one_to_many",
+   "label": "receives",
+   "status": "stated",
+   "assumption_reason": null
+  },
+  {
+   "from": "GoodsReceipt",
+   "to": "GoodsReceiptLine",
+   "cardinality": "one_to_many",
+   "label": "has",
+   "status": "stated",
+   "assumption_reason": null
+  },
+  {
+   "from": "PurchaseOrder",
+   "to": "GoodsReceipt",
+   "cardinality": "one_to_many",
+   "label": "is received by",
+   "status": "stated",
+   "assumption_reason": null
+  },
+  {
+   "from": "Item",
+   "to": "GoodsReceiptLine",
+   "cardinality": "one_to_many",
+   "label": "received as",
+   "status": "stated",
+   "assumption_reason": null
+  },
+  {
+   "from": "Item",
+   "to": "Vendor",
+   "cardinality": "many_to_many",
+   "label": "supplied by",
+   "status": "assumed",
+   "assumption_reason": "guess"
+  },
+  {
+   "from": "PurchaseOrder",
+   "to": "ApprovalLog",
+   "cardinality": "one_to_one",
+   "label": "",
+   "status": "stated",
+   "assumption_reason": null
+  }
+ ],
+ "roles": [
+  {
+   "name": "Approver",
+   "id": "r1"
+  },
+  {
+   "name": "Requester",
+   "id": "r2"
+  },
+  {
+   "name": "Storekeeper",
+   "id": "r3"
+  }
+ ],
+ "screens": [
+  {
+   "name": "PurchaseOrderList",
+   "module": "Procurement",
+   "entity": "PurchaseOrder",
+   "id": "s1"
+  },
+  {
+   "name": "PurchaseOrderForm",
+   "module": "Procurement",
+   "entity": "PurchaseOrder",
+   "id": "s2"
+  },
+  {
+   "name": "GoodsReceiptForm",
+   "module": "Inventory",
+   "entity": "GoodsReceipt",
+   "id": "s3"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Requester",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "create"
+  },
+  {
+   "role": "Requester",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "view"
+  },
+  {
+   "role": "Approver",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "approve"
+  },
+  {
+   "role": "Storekeeper",
+   "subject_type": "entity",
+   "subject": "GoodsReceipt",
+   "action": "create"
+  },
+  {
+   "role": "Storekeeper",
+   "subject_type": "screen",
+   "subject": "GoodsReceiptForm",
+   "action": "view"
+  }
+ ]
+}

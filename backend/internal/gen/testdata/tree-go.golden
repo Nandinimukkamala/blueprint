@@ -1,0 +1,55 @@
+app/
+├── cmd/
+│   └── api/
+│       └── main.go
+├── internal/
+│   ├── inventory/
+│   │   ├── handler/
+│   │   │   ├── goods_receipt.go
+│   │   │   └── goods_receipt_line.go
+│   │   ├── model/
+│   │   │   ├── goods_receipt.go
+│   │   │   └── goods_receipt_line.go
+│   │   ├── repo/
+│   │   │   ├── goods_receipt.go
+│   │   │   └── goods_receipt_line.go
+│   │   └── service/
+│   │       ├── goods_receipt.go
+│   │       └── goods_receipt_line.go
+│   ├── procurement/
+│   │   ├── handler/
+│   │   │   ├── approval_rule.go
+│   │   │   ├── item.go
+│   │   │   ├── purchase_order.go
+│   │   │   ├── purchase_order_line.go
+│   │   │   └── vendor.go
+│   │   ├── model/
+│   │   │   ├── approval_rule.go
+│   │   │   ├── item.go
+│   │   │   ├── purchase_order.go
+│   │   │   ├── purchase_order_line.go
+│   │   │   └── vendor.go
+│   │   ├── repo/
+│   │   │   ├── approval_rule.go
+│   │   │   ├── item.go
+│   │   │   ├── purchase_order.go
+│   │   │   ├── purchase_order_line.go
+│   │   │   └── vendor.go
+│   │   └── service/
+│   │       ├── approval_rule.go
+│   │       ├── item.go
+│   │       ├── purchase_order.go
+│   │       ├── purchase_order_line.go
+│   │       └── vendor.go
+│   └── unassigned/
+│       ├── handler/
+│       │   └── approval_log.go
+│       ├── model/
+│       │   └── approval_log.go
+│       ├── repo/
+│       │   └── approval_log.go
+│       └── service/
+│           └── approval_log.go
+├── migrations/
+│   └── 0001_init.sql
+└── go.mod

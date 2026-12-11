@@ -1,0 +1,9 @@
+.cache/
+.data/
+.env
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+.claude/
+.env.*
+!.env.example

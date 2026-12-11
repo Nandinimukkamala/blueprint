@@ -1,0 +1,16 @@
+{
+  "screen": "PurchaseOrderForm",
+  "title": "Purchase Order",
+  "layout": [
+    {"type": "section", "title": "Header", "columns": 2, "fields": [
+      {"label": "PO Number", "widget": "text", "readonly": true, "entity_field": "PurchaseOrder.poNumber"},
+      {"label": "Vendor", "widget": "select", "required": true, "entity_field": "PurchaseOrder.vendor"},
+      {"label": "Approval note", "widget": "textarea", "entity_field": "PurchaseOrder.approvalNote", "custom": true}
+    ]},
+    {"type": "lines_table", "title": "Items", "columns": [
+      {"label": "Item", "widget": "select", "entity_field": "PurchaseOrderLine.item"},
+      {"label": "Quantity", "widget": "number"}
+    ], "totals": ["Total"]},
+    {"type": "action_bar", "actions": [{"label": "Save draft"}, {"label": "Submit for approval", "role": "Requester"}]}
+  ]
+}

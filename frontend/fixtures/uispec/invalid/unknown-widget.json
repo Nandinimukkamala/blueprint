@@ -1,0 +1,7 @@
+{
+  "screen": "PurchaseOrderForm",
+  "title": "Purchase Order",
+  "layout": [
+    {"type": "section", "title": "Header", "fields": [{"label": "Colour", "widget": "colorpicker"}]}
+  ]
+}

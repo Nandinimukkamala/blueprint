@@ -1,0 +1,61 @@
+app/
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── com/
+│       │       └── example/
+│       │           └── app/
+│       │               ├── inventory/
+│       │               │   ├── controller/
+│       │               │   │   ├── GoodsReceiptController.java
+│       │               │   │   └── GoodsReceiptLineController.java
+│       │               │   ├── model/
+│       │               │   │   ├── GoodsReceipt.java
+│       │               │   │   └── GoodsReceiptLine.java
+│       │               │   ├── repository/
+│       │               │   │   ├── GoodsReceiptLineRepository.java
+│       │               │   │   └── GoodsReceiptRepository.java
+│       │               │   └── service/
+│       │               │       ├── GoodsReceiptLineService.java
+│       │               │       └── GoodsReceiptService.java
+│       │               ├── procurement/
+│       │               │   ├── controller/
+│       │               │   │   ├── ApprovalRuleController.java
+│       │               │   │   ├── ItemController.java
+│       │               │   │   ├── PurchaseOrderController.java
+│       │               │   │   ├── PurchaseOrderLineController.java
+│       │               │   │   └── VendorController.java
+│       │               │   ├── model/
+│       │               │   │   ├── ApprovalRule.java
+│       │               │   │   ├── Item.java
+│       │               │   │   ├── PurchaseOrder.java
+│       │               │   │   ├── PurchaseOrderLine.java
+│       │               │   │   └── Vendor.java
+│       │               │   ├── repository/
+│       │               │   │   ├── ApprovalRuleRepository.java
+│       │               │   │   ├── ItemRepository.java
+│       │               │   │   ├── PurchaseOrderLineRepository.java
+│       │               │   │   ├── PurchaseOrderRepository.java
+│       │               │   │   └── VendorRepository.java
+│       │               │   └── service/
+│       │               │       ├── ApprovalRuleService.java
+│       │               │       ├── ItemService.java
+│       │               │       ├── PurchaseOrderLineService.java
+│       │               │       ├── PurchaseOrderService.java
+│       │               │       └── VendorService.java
+│       │               ├── unassigned/
+│       │               │   ├── controller/
+│       │               │   │   └── ApprovalLogController.java
+│       │               │   ├── model/
+│       │               │   │   └── ApprovalLog.java
+│       │               │   ├── repository/
+│       │               │   │   └── ApprovalLogRepository.java
+│       │               │   └── service/
+│       │               │       └── ApprovalLogService.java
+│       │               └── Application.java
+│       └── resources/
+│           ├── db/
+│           │   └── migration/
+│           │       └── V1__init.sql
+│           └── application.yml
+└── pom.xml

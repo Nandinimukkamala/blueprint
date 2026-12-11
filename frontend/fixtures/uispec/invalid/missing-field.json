@@ -1,0 +1,6 @@
+{
+  "screen": "PurchaseOrderForm",
+  "layout": [
+    {"type": "section", "title": "Header", "fields": [{"label": "PO Number", "widget": "text"}]}
+  ]
+}

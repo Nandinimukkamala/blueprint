@@ -1,0 +1,7 @@
+{
+  "screen": "Anything",
+  "title": "Anything",
+  "layout": [
+    {"type": "iframe", "title": "Embed", "src": "https://example.com"}
+  ]
+}

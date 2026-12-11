@@ -1,0 +1,365 @@
+{
+ "modules": [],
+ "entities": [
+  {
+   "name": "Approval Rules",
+   "description": "Amount thresholds that decide who must approve a purchase order.",
+   "module": "Procurement",
+   "aliases": [],
+   "status": "stated",
+   "fields": [
+    {
+     "name": "min amount",
+     "type": "decimal",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "max amount",
+     "type": "decimal",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "required role",
+     "type": "string",
+     "required": true,
+     "status": "stated"
+    }
+   ],
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "Each rule has a minimum amount, a maximum amount and the role that must approve."
+    }
+   ]
+  },
+  {
+   "name": "GoodsReceipt",
+   "description": "Records goods that arrived against an approved purchase order.",
+   "module": "Inventory",
+   "aliases": [],
+   "status": "stated",
+   "fields": [
+    {
+     "name": "receipt number",
+     "type": "string",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "receipt date",
+     "type": "date",
+     "required": false,
+     "status": "stated"
+    },
+    {
+     "name": "purchase order",
+     "type": "reference",
+     "required": true,
+     "status": "stated"
+    }
+   ],
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A goods receipt has a receipt number, receipt date, the purchase order it refers to, and one or more lines."
+    }
+   ]
+  },
+  {
+   "name": "GoodsReceiptLine",
+   "description": "One line of a goods receipt.",
+   "module": "Inventory",
+   "aliases": [],
+   "status": "stated",
+   "fields": [
+    {
+     "name": "item",
+     "type": "reference",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "received quantity",
+     "type": "decimal",
+     "required": true,
+     "status": "stated"
+    },
+    {
+     "name": "accepted quantity",
+     "type": "decimal",
+     "required": true,
+     "status": "stated"
+    }
+   ],
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "Each line has the item, the received quantity and the accepted quantity."
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "from": "GoodsReceipt",
+   "to": "GoodsReceiptLine",
+   "cardinality": "one_to_many",
+   "label": "has lines",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "A goods receipt has a receipt number, receipt date, the purchase order it refers to, and one or more lines."
+    }
+   ]
+  },
+  {
+   "from": "PurchaseOrder",
+   "to": "GoodsReceipt",
+   "cardinality": "one_to_many",
+   "label": "received by",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "creates a goods receipt against an approved purchase order"
+    }
+   ]
+  },
+  {
+   "from": "Item",
+   "to": "GoodsReceiptLine",
+   "cardinality": "one_to_many",
+   "label": "received as",
+   "status": "stated",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "Each line has the item, the received quantity and the accepted quantity."
+    }
+   ]
+  }
+ ],
+ "roles": [
+  {
+   "name": "Requester",
+   "description": "Creates and edits draft purchase orders and submits them.",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "creates and edits draft purchase orders and submits them"
+    }
+   ]
+  },
+  {
+   "name": "Approver",
+   "description": "Approves or rejects purchase orders within the approval limit.",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "approves or rejects purchase orders within the approval limit"
+    }
+   ]
+  },
+  {
+   "name": "Procurement Manager",
+   "description": "Manages vendors, items and approval rules, and approves high-value purchase orders.",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "manages vendors, items and approval rules, and approves high-value purchase orders"
+    }
+   ]
+  },
+  {
+   "name": "Storekeeper",
+   "description": "Creates goods receipts; must not see prices or amounts.",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "creates goods receipts. Prices and amounts must not be visible to the Storekeeper."
+    }
+   ]
+  },
+  {
+   "name": "Admin",
+   "description": "Full access to everything.",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "has full access to everything"
+    }
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "name": "Dashboard",
+   "kind": "dashboard",
+   "description": "KPI cards, spend by vendor chart and recent purchase orders.",
+   "entity": "",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "KPI cards for open purchase orders, pending approvals and spend this month"
+    }
+   ]
+  },
+  {
+   "name": "Purchase Order List",
+   "kind": "list",
+   "description": "Purchase orders filtered by status, vendor and date range.",
+   "entity": "PurchaseOrder",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "filter by status, vendor and date range"
+    }
+   ]
+  },
+  {
+   "name": "Purchase Order Form",
+   "kind": "form",
+   "description": "Header section and a lines grid.",
+   "entity": "PurchaseOrder",
+   "fields": [
+    {
+     "label": "PO number",
+     "entity_field": "PO number",
+     "widget": "text"
+    },
+    {
+     "label": "Date",
+     "entity_field": "PO date",
+     "widget": "date"
+    },
+    {
+     "label": "Vendor",
+     "entity_field": "vendor",
+     "widget": "select"
+    },
+    {
+     "label": "Delivery date",
+     "entity_field": "expected delivery date",
+     "widget": "date"
+    },
+    {
+     "label": "Currency",
+     "entity_field": "currency",
+     "widget": "select"
+    },
+    {
+     "label": "Remarks",
+     "entity_field": "remarks",
+     "widget": "textarea"
+    }
+   ],
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "a header section (PO number, date, vendor, delivery date, currency, remarks) and a lines grid"
+    }
+   ]
+  },
+  {
+   "name": "Goods Receipt Form",
+   "kind": "form",
+   "description": "Choose an approved PO and enter received and accepted quantities.",
+   "entity": "GoodsReceipt",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "choose an approved PO, then enter received and accepted quantities per line"
+    }
+   ]
+  },
+  {
+   "name": "Vendor Master",
+   "kind": "list",
+   "description": "List and form for vendors.",
+   "entity": "Vendor",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "list and form for vendors"
+    }
+   ]
+  },
+  {
+   "name": "Item Master",
+   "kind": "list",
+   "description": "List and form for items.",
+   "entity": "Item",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "list and form for items"
+    }
+   ]
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Approver",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "approve",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "approves or rejects purchase orders within the approval limit"
+    }
+   ]
+  },
+  {
+   "role": "Procurement Manager",
+   "subject_type": "entity",
+   "subject": "PurchaseOrder",
+   "action": "approve",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "approves high-value purchase orders"
+    }
+   ]
+  },
+  {
+   "role": "Procurement Manager",
+   "subject_type": "entity",
+   "subject": "Vendor",
+   "action": "edit",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "manages vendors, items and approval rules"
+    }
+   ]
+  },
+  {
+   "role": "Procurement Manager",
+   "subject_type": "entity",
+   "subject": "ApprovalRule",
+   "action": "edit",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "manages vendors, items and approval rules"
+    }
+   ]
+  },
+  {
+   "role": "Storekeeper",
+   "subject_type": "entity",
+   "subject": "GoodsReceipt",
+   "action": "create",
+   "evidence": [
+    {
+     "chunk_id": "c1",
+     "quote": "creates goods receipts."
+    }
+   ]
+  }
+ ]
+}

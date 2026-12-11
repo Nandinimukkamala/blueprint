@@ -1,0 +1,38 @@
+{
+  "document": "inventory.md",
+  "modules": ["Catalog", "Stock"],
+  "entities": [
+    {"name": "Product", "key_fields": ["sku", "name", "unitOfMeasure", "unitCost", "reorderLevel", "status"]},
+    {"name": "Category", "key_fields": ["name"]},
+    {"name": "Supplier", "key_fields": ["name", "email", "phone", "leadTimeDays"]},
+    {"name": "Location", "key_fields": ["code", "aisle", "shelf", "capacity"]},
+    {"name": "StockLevel", "key_fields": ["quantity"]},
+    {"name": "StockMovement", "key_fields": ["movementNumber", "date", "quantity", "type", "note"]}
+  ],
+  "optional_entities": [],
+  "relationships": [
+    {"from": "Product", "to": "Category"},
+    {"from": "Product", "to": "Supplier"},
+    {"from": "StockLevel", "to": "Product"},
+    {"from": "StockLevel", "to": "Location"},
+    {"from": "StockMovement", "to": "Product"},
+    {"from": "StockMovement", "to": "Location"}
+  ],
+  "roles": ["Picker", "Receiver", "Inventory Controller", "Admin"],
+  "screens": [
+    {"name": "Stock Dashboard"}, {"name": "Product List"}, {"name": "Product Form"},
+    {"name": "Stock Movement Form"}, {"name": "Low Stock Report"}, {"name": "Location Form"}
+  ],
+  "permissions": [
+    {"role": "Picker", "action": "create", "subject": "StockMovement"},
+    {"role": "Picker", "action": "view", "subject": "StockLevel"},
+    {"role": "Receiver", "action": "create", "subject": "StockMovement"},
+    {"role": "Inventory Controller", "action": "edit", "subject": "Product"},
+    {"role": "Inventory Controller", "action": "edit", "subject": "Location"}
+  ],
+  "field_restrictions": [
+    {"role": "Picker", "entity": "Product", "field": "unitCost"},
+    {"role": "Receiver", "entity": "Product", "field": "unitCost"}
+  ],
+  "undefined": ["batches or lots", "cycle-count process"]
+}

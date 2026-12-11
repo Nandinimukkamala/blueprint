@@ -1,0 +1,39 @@
+{
+  "document": "hr-leave.md",
+  "modules": ["Leave", "People"],
+  "entities": [
+    {"name": "Employee", "key_fields": ["employeeNumber", "fullName", "email", "jobTitle", "hireDate", "status"]},
+    {"name": "Department", "key_fields": ["name"]},
+    {"name": "LeaveType", "key_fields": ["name", "yearlyAllowance", "requiresMedicalCertificate"]},
+    {"name": "LeaveBalance", "key_fields": ["year", "daysEntitled", "daysTaken", "daysRemaining"]},
+    {"name": "LeaveRequest", "key_fields": ["startDate", "endDate", "numberOfDays", "reason", "status"]},
+    {"name": "ApprovalDecision", "aliases": ["Decision", "LeaveApproval"], "key_fields": ["decision", "comment"]}
+  ],
+  "optional_entities": [],
+  "relationships": [
+    {"from": "Employee", "to": "Department"},
+    {"from": "LeaveBalance", "to": "Employee"},
+    {"from": "LeaveBalance", "to": "LeaveType"},
+    {"from": "LeaveRequest", "to": "Employee"},
+    {"from": "LeaveRequest", "to": "LeaveType"},
+    {"from": "ApprovalDecision", "to": "LeaveRequest"}
+  ],
+  "roles": ["Employee", "Manager", "HR Officer", "Admin"],
+  "screens": [
+    {"name": "My Leave"}, {"name": "Leave Request Form"}, {"name": "Approval Inbox"},
+    {"name": "Team Calendar"}, {"name": "Leave Type Admin"}, {"name": "Balance Adjustment"}
+  ],
+  "permissions": [
+    {"role": "Employee", "action": "create", "subject": "LeaveRequest"},
+    {"role": "Employee", "action": "view", "subject": "LeaveBalance"},
+    {"role": "Manager", "action": "approve", "subject": "LeaveRequest"},
+    {"role": "Manager", "action": "view", "subject": "Team Calendar"},
+    {"role": "HR Officer", "action": "edit", "subject": "LeaveType"},
+    {"role": "HR Officer", "action": "edit", "subject": "LeaveBalance"},
+    {"role": "HR Officer", "action": "view", "subject": "LeaveRequest"}
+  ],
+  "field_restrictions": [
+    {"role": "HR Officer", "entity": "LeaveRequest", "field": "reason"}
+  ],
+  "undefined": ["public holidays", "half-day leave", "carry-over of unused days"]
+}

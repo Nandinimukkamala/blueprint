@@ -1,0 +1,14 @@
+{
+  "screen": "Dashboard",
+  "title": "Dashboard",
+  "layout": [
+    {"type": "kpi_cards", "title": "Overview", "cards": [
+      {"label": "Open purchase orders", "hint": "count"}, {"label": "Pending approvals"}, {"label": "Spend this month", "hint": "currency"}
+    ]},
+    {"type": "chart", "title": "Spend by vendor", "chart_type": "bar", "series": ["Spend"]},
+    {"type": "data_table", "title": "Recent purchase orders", "columns": [
+      {"label": "PO Number", "widget": "text", "entity_field": "PurchaseOrder.poNumber"},
+      {"label": "Status", "widget": "readonly", "entity_field": "PurchaseOrder.status"}
+    ], "filters": [{"label": "Status", "widget": "select"}, {"label": "From", "widget": "date"}]}
+  ]
+}

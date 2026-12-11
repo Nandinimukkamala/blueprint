@@ -1,0 +1,148 @@
+module Inventory [stated]
+  desc: Goods receipts
+    evidence chunk-0 "The system has two modules"
+module Procurement [stated]
+  desc: Vendors, items, purchase orders and approvals
+    evidence chunk-0 "The system has two modules"
+entity ApprovalRule [stated] aliases=[] module=Procurement
+  desc: Amount thresholds that decide who must approve a purchase order.
+  field maxAmount decimal required [stated]
+  field minAmount decimal required [stated]
+  field requiredRole string required [stated]
+    evidence chunk-1 "Each rule has a minimum amount, a maximum amount and the role that must approve."
+entity GoodsReceipt [stated] aliases=[] module=Inventory
+  desc: Records goods that arrived against an approved purchase order.
+  field purchaseOrder reference required [stated]
+  field receiptDate date [stated]
+  field receiptNumber string required [stated]
+    evidence chunk-1 "A goods receipt has a receipt number, receipt date, the purchase order it refers to, and one or more lines."
+entity GoodsReceiptLine [stated] aliases=[] module=Inventory
+  desc: One line of a goods receipt.
+  field acceptedQuantity decimal required [stated]
+  field item reference required [stated]
+  field receivedQuantity decimal required [stated]
+    evidence chunk-1 "Each line has the item, the received quantity and the accepted quantity."
+entity Item [stated] aliases=[] module=Procurement
+  desc: A product or material that can be ordered.
+  field category string [stated]
+  field description string [stated]
+  field itemCode string required [stated]
+  field standardPrice decimal [stated]
+  field unitOfMeasure string [stated]
+    evidence chunk-0 "Each item has an item code, description, unit of measure, standard price and category."
+entity PurchaseOrder [stated] aliases=[] module=Procurement
+  desc: An order to a vendor with a header and one or more lines.
+  field currency string [stated]
+  field expectedDeliveryDate date [stated]
+  field poDate date [stated]
+  field poNumber string required [stated]
+  field remarks string [stated]
+  field status enum enum=[Draft Pending Approval Approved Rejected Closed] [stated]
+  field totalAmount decimal [stated]
+  field vendor reference required [stated]
+    evidence chunk-0 "A purchase order has a header and one or more lines."
+    evidence chunk-0 "PO number (generated automatically), PO date, vendor, expected delivery date, currency, status"
+entity PurchaseOrderLine [stated] aliases=[] module=Procurement
+  desc: One line of a purchase order.
+  field item reference required [stated]
+  field lineTotal decimal [stated]
+  field quantity decimal required [stated]
+  field taxPercentage decimal [stated]
+  field unitPrice decimal [stated]
+    evidence chunk-0 "item, quantity, unit price, tax percentage and line total (calculated)"
+    evidence chunk-0 "A purchase order must have at least one line."
+entity Vendor [stated] aliases=[Supplier] module=Procurement
+  desc: A company we buy from; also called a supplier.
+  field email string [stated]
+  field name string required [stated]
+  field paymentTerms int [stated]
+  field phone string [stated]
+  field status enum enum=[Active Blocked] [stated]
+  field taxRegistrationNumber string [stated]
+  field vendorCode string required [stated]
+    evidence chunk-0 "A supplier (referred to as a vendor in the system) is a company we buy from."
+    evidence chunk-0 "Each vendor has a vendor code, name, email, phone, tax registration number, payment terms in days, and a status"
+relationship GoodsReceipt -> GoodsReceiptLine one_to_many "has lines" [stated]
+    evidence chunk-1 "A goods receipt has a receipt number, receipt date, the purchase order it refers to, and one or more lines."
+relationship Item -> GoodsReceiptLine one_to_many "received as" [stated]
+    evidence chunk-1 "Each line has the item, the received quantity and the accepted quantity."
+relationship Item -> PurchaseOrderLine one_to_many "ordered on" [stated]
+    evidence chunk-0 "item, quantity, unit price, tax percentage and line total (calculated)"
+relationship PurchaseOrder -> GoodsReceipt one_to_many "received by" [stated]
+    evidence chunk-1 "creates a goods receipt against an approved purchase order"
+relationship PurchaseOrder -> PurchaseOrderLine one_to_many "has lines" [stated]
+    evidence chunk-0 "A purchase order has a header and one or more lines."
+relationship Vendor -> PurchaseOrder one_to_many "places" [stated]
+    evidence chunk-0 "Blocked vendors cannot be selected on a new purchase order."
+role Admin [stated]
+  desc: Full access to everything.
+    evidence chunk-1 "has full access to everything"
+role Approver [stated]
+  desc: Approves or rejects purchase orders within the approval limit.
+    evidence chunk-1 "approves or rejects purchase orders within the approval limit"
+role ProcurementManager [stated]
+  desc: Manages vendors, items and approval rules, and approves high-value purchase orders.
+    evidence chunk-0 "Items are maintained by the Procurement Manager."
+    evidence chunk-1 "manages vendors, items and approval rules, and approves high-value purchase orders"
+role Requester [stated]
+  desc: Creates and edits draft purchase orders and submits them.
+    evidence chunk-0 "A Requester creates a PO as a Draft, can edit it while it is a Draft, and submits it for approval."
+    evidence chunk-1 "creates and edits draft purchase orders and submits them"
+role Storekeeper [stated]
+  desc: Creates goods receipts; must not see prices or amounts.
+    evidence chunk-1 "creates goods receipts. Prices and amounts must not be visible to the Storekeeper."
+screen Dashboard kind=dashboard entity= [stated]
+  desc: KPI cards, spend by vendor chart and recent purchase orders.
+    evidence chunk-1 "KPI cards for open purchase orders, pending approvals and spend this month"
+screen GoodsReceiptForm kind=form entity=GoodsReceipt [stated]
+  desc: Choose an approved PO and enter received and accepted quantities.
+    evidence chunk-1 "choose an approved PO, then enter received and accepted quantities per line"
+screen ItemMaster kind=list entity=Item [stated]
+  desc: List and form for items.
+    evidence chunk-1 "list and form for items"
+screen PurchaseOrderForm kind=form entity=PurchaseOrder [stated]
+  desc: Header section and a lines grid.
+  field "PO number" -> poNumber widget=text
+  field "Date" -> poDate widget=date
+  field "Vendor" -> vendor widget=select
+  field "Delivery date" -> expectedDeliveryDate widget=date
+  field "Currency" -> currency widget=select
+  field "Remarks" -> remarks widget=textarea
+    evidence chunk-1 "a header section (PO number, date, vendor, delivery date, currency, remarks) and a lines grid"
+screen PurchaseOrderList kind=list entity=PurchaseOrder [stated]
+  desc: Purchase orders filtered by status, vendor and date range.
+    evidence chunk-1 "filter by status, vendor and date range"
+screen VendorMaster kind=list entity=Vendor [stated]
+  desc: List and form for vendors.
+    evidence chunk-1 "list and form for vendors"
+restriction Storekeeper Item.standardPrice hidden [stated]
+    evidence chunk-1 "Prices and amounts must not be visible to the Storekeeper"
+restriction Storekeeper PurchaseOrderLine.lineTotal hidden [stated]
+    evidence chunk-1 "Prices and amounts must not be visible to the Storekeeper"
+restriction Storekeeper PurchaseOrderLine.unitPrice hidden [stated]
+    evidence chunk-1 "Prices and amounts must not be visible to the Storekeeper"
+restriction Storekeeper PurchaseOrder.totalAmount hidden [stated]
+    evidence chunk-1 "Prices and amounts must not be visible to the Storekeeper"
+transition PurchaseOrder.status Draft -> Pending Approval "Submit" by "Requester" [stated]
+    evidence chunk-0 "A Requester creates a PO as a Draft, can edit it while it is a Draft, and submits it for approval"
+transition PurchaseOrder.status Pending Approval -> Approved "Approve" by "Approver" [stated]
+    evidence chunk-1 "Approver: approves or rejects purchase orders within the approval limit"
+permission Approver approve entity PurchaseOrder [stated]
+    evidence chunk-1 "approves or rejects purchase orders within the approval limit"
+    evidence chunk-1 "Approver: approves or rejects purchase orders within the approval limit"
+permission ProcurementManager edit entity ApprovalRule [stated]
+    evidence chunk-1 "manages vendors, items and approval rules"
+permission ProcurementManager approve entity PurchaseOrder [stated]
+    evidence chunk-1 "approves high-value purchase orders"
+    evidence chunk-1 "Procurement Manager: manages vendors, items and approval rules, and approves high-value purchase orders"
+permission ProcurementManager edit entity Vendor [stated]
+    evidence chunk-1 "manages vendors, items and approval rules"
+permission Requester create entity PurchaseOrder [stated]
+    evidence chunk-0 "A Requester creates a PO as a Draft"
+    evidence chunk-0 "A Requester creates a PO as a Draft, can edit it while it is a Draft, and submits it for approval"
+permission Requester edit entity PurchaseOrder [stated]
+    evidence chunk-0 "can edit it while it is a Draft"
+    evidence chunk-0 "A Requester creates a PO as a Draft, can edit it while it is a Draft, and submits it for approval"
+permission Storekeeper create entity GoodsReceipt [stated]
+    evidence chunk-1 "creates goods receipts."
+    evidence chunk-1 "the Storekeeper creates a goods receipt against an approved purchase order"

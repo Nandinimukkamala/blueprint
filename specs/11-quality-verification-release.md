@@ -1,0 +1,3 @@
+# 11 — Quality, verification and release
+(Full text supplied by the user in chat: phases 0-9. Phases 0-3 are the must-do core. Work one phase at a time, run make test / test-int / e2e-web after each, update STATUS.md and DECISIONS.md, then stop and summarize.)
+Phase 0 diagnose (read-only, findings into DECISIONS.md first) · 1 permissions + field restrictions · 2 relationship recall · 3 more samples + real eval + baseline · 4 verify exports/palette/skills/roles · 5 failure paths + cancel · 6 undo/history · 7 real-time partial model + SSE resume · 8 polish/a11y/timing · 9 cleanup + release prep.
