@@ -134,3 +134,7 @@ Each analysis creates a new model version. The **Versions** tab compares any two
 ## Working on it with Claude Code
 
 Open this folder in Claude Code. `CLAUDE.md` holds the working rules, `specs/00-overview.md` the architecture, and `specs/STATUS.md` what is built. Specs are implemented one at a time in numeric order. `.claude/skills/` helps Claude Code build the repo; `seed/skills/` holds starter content for the product's own in-app skills (spec 09).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
